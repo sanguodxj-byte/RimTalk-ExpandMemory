@@ -450,4 +450,5 @@ A: 精密な複合タグ（例: [Rules,Combat,RangedWeapons]）と適度な重�
   <RimTalk_TabMemory>メモリ</RimTalk_TabMemory>
   <RimTalk_With>と</RimTalk_With>
   <RimTalk_Yes>はい</RimTalk_Yes>
+  <RimTalk.Memory.UI.TabWindow.OpenSettingsTip>Mod設定を開く</RimTalk.Memory.UI.TabWindow.OpenSettingsTip>
 </LanguageData>
