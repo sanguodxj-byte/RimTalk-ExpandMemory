@@ -7,6 +7,7 @@
   <RimTalk.Memory.UI.TabWindow.ArchiveAll>Archive All Colonists</RimTalk.Memory.UI.TabWindow.ArchiveAll>
   <RimTalk.Memory.UI.TabWindow.AutoSummarize>Auto-summarize</RimTalk.Memory.UI.TabWindow.AutoSummarize>
   <RimTalk.Memory.UI.TabWindow.AutoSummarizeTip>Toggle global auto-summarize/archive</RimTalk.Memory.UI.TabWindow.AutoSummarizeTip>
+  <RimTalk.Memory.UI.TabWindow.OpenSettingsTip>Open mod settings</RimTalk.Memory.UI.TabWindow.OpenSettingsTip>
   <RimTalk.Memory.UI.TabWindow.Cancel>Cancel</RimTalk.Memory.UI.TabWindow.Cancel>
   <RimTalk.Memory.UI.TabWindow.CancelEdit>Cancel</RimTalk.Memory.UI.TabWindow.CancelEdit>
   <RimTalk.Memory.UI.TabWindow.ChronicleTitle>Life chronicle ({COUNT} CLPA chapters)</RimTalk.Memory.UI.TabWindow.ChronicleTitle>

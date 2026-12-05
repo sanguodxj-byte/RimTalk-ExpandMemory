@@ -450,4 +450,5 @@
   <RimTalk_TabMemory>Память</RimTalk_TabMemory>
   <RimTalk_With>с</RimTalk_With>
   <RimTalk_Yes>Да</RimTalk_Yes>
+  <RimTalk.Memory.UI.TabWindow.OpenSettingsTip>Открыть настройки мода</RimTalk.Memory.UI.TabWindow.OpenSettingsTip>
 </LanguageData>
