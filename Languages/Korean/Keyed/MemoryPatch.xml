@@ -450,4 +450,5 @@ A: 정밀한 복합 태그(예: [Rules,Combat,RangedWeapons])와 적절한 중�
   <RimTalk_TabMemory>기억</RimTalk_TabMemory>
   <RimTalk_With>와(과)</RimTalk_With>
   <RimTalk_Yes>예</RimTalk_Yes>
+  <RimTalk.Memory.UI.TabWindow.OpenSettingsTip>모드 설정 열기</RimTalk.Memory.UI.TabWindow.OpenSettingsTip>
 </LanguageData>

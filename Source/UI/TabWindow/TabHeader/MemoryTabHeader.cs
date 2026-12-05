@@ -9,6 +9,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 using Verse;
+using RimWorld;
 
 namespace RimTalk.Memory.UI.TabWindow.TabHeader;
 
@@ -30,6 +31,9 @@ internal sealed class MemoryTabHeader : UIElement
         .Select(layer => (MemoryLayer?)layer).Prepend(null).ToList() ?? new();
     private static readonly List<MemoryType?> _allTypes = EnumUtil.AllEnumValues<MemoryType>()?
         .Select(type => (MemoryType?)type).Prepend(null).ToList() ?? new();
+
+    // 齿轮贴图
+    private static readonly Texture2D _gearTex = ContentFinder<Texture2D>.Get("UI/Icons/Options/OptionsGeneral");
 
     public MemoryTabHeader(UIContext context)
     {
@@ -80,8 +84,17 @@ internal sealed class MemoryTabHeader : UIElement
 
         TooltipHandler.TipRegion(typeRect, "RimTalk.Memory.UI.TabWindow.TypeFilter".Translate());
 
-        // 绘制自动总结开关按钮（右上角，全局设置）
         float xRight = inRect.xMax;
+
+        // 绘制齿轮设置按钮（最右侧，一键打开模组设置窗口）
+        float gearSize = height;
+        Rect gearRect = new(xRight - gearSize, y, gearSize, gearSize);
+        if (Widgets.ButtonImage(gearRect, _gearTex, Color.white, GenUI.MouseoverColor))
+            Find.WindowStack.Add(new Dialog_ModSettings(LoadedModManager.GetMod<RimTalkMemoryPatchMod>()));
+        TooltipHandler.TipRegion(gearRect, "RimTalk.Memory.UI.TabWindow.OpenSettingsTip".Translate());
+        xRight -= gearSize + Gap;
+
+        // 绘制全局自动总结开关按钮
         Rect autoSummarizeRect = new(xRight - DefaultWidgetWidth, y, DefaultWidgetWidth, height);
         var settings = RimTalkMemoryPatchMod.Settings;
         bool autoSummarizationEnabled = settings.EnableDailySummarization || settings.EnableAutoArchive;

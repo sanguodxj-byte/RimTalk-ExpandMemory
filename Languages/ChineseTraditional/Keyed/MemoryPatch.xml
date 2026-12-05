@@ -452,4 +452,5 @@ A: 使用精確的組合標籤（如[規則,戰鬥,遠程武器]），並設定�
   <RimTalk_TabMemory>記憶</RimTalk_TabMemory>
   <RimTalk_With>與</RimTalk_With>
   <RimTalk_Yes>是</RimTalk_Yes>
+  <RimTalk.Memory.UI.TabWindow.OpenSettingsTip>開啟模組設定</RimTalk.Memory.UI.TabWindow.OpenSettingsTip>
 </LanguageData>
