@@ -64,7 +64,7 @@ namespace RimTalk.Memory.Injection
             // 先按类型排序（Conversation 在前），再按时间降序
             var sortedList = comp.ActiveMemories
                 .OrderBy(m => m.Type == MemoryType.Conversation ? 0 : 1)  // 对话优先
-                .ThenByDescending(m => m.GameTick)  // 然后按时间降序
+                .ThenByDescending(m => m.AbsTick)  // 然后按时间降序
                 .ToList();
             
             int stackedLength = 0;

@@ -90,10 +90,10 @@ public class MemorySummarizer
         if (// 配置项
             !RimTalkMemoryPatchMod.Settings.EnableDailySummarization
             // 每日总结有最小间隔（主要用于防止时差问题）
-            || GenTicks.TicksGame - LastSummarizeTick < SummarizeIntervalTicks
+            || GenTicks.TicksAbs - LastSummarizeTick < SummarizeIntervalTicks
             // 如果上次总结 tick 与最近一次潜在总结 tick 相同，则说明今天已经总结过了
             || !(ComputeLatestPotentialSummarizeTick() is var latestPotentialSummarizeTick)
-            || latestPotentialSummarizeTick <= _lastSummarizeTick)
+            || latestPotentialSummarizeTick <= LastSummarizeTick)
             return;
 
         // 执行自动总结
@@ -126,12 +126,12 @@ public class MemorySummarizer
         bool IsSummarizable(MemoryEntry memory) =>
             memory is not null
             && !SummarizedIds.Contains(memory.OriginId)
-            && memory.GameTick < latestPotentialSummarizeTick
+            && memory.AbsTick < latestPotentialSummarizeTick
             && !SummarizingMemories.Contains(memory);
 
         // 从 ABM + SCM 中抓取符合条件的条目并按天分组，最旧的周期先提交
         foreach (var group in ABMList.Where(IsSummarizable).Concat(SCMList.Where(IsSummarizable))
-            .GroupBy(m => (latestPotentialSummarizeTick - m.GameTick) / GenDate.TicksPerDay)
+            .GroupBy(m => (latestPotentialSummarizeTick - m.AbsTick) / GenDate.TicksPerDay)
             .OrderByDescending(g => g.Key))
         {
             // 若没有可总结的条目，则 foreach 不会执行，总结静默失败
@@ -181,7 +181,7 @@ public class MemorySummarizer
     {
         // 转换成列表，按时间升序排序
         // 上游已保证 memories 及 memory 不为空也不为空集合
-        var memoryList = memories.OrderBy(m => m.GameTick).ToList();
+        var memoryList = memories.OrderBy(m => m.AbsTick).ToList();
 
         // 构建提示词
         string prompt = BuildPrompt(
@@ -292,7 +292,7 @@ public class MemorySummarizer
     {
         // 转换成列表，按时间升序排序
         // 上游已保证 memories 及 memory 不为空也不为空集合
-        var memoryList = memories.OrderBy(m => m.GameTick).ToList();
+        var memoryList = memories.OrderBy(m => m.AbsTick).ToList();
 
         // 构建提示词
         string prompt = BuildPrompt(
@@ -363,7 +363,7 @@ public class MemorySummarizer
 
     // ==================== 内部工具 ====================
 
-    // 计算组件持有者在当前坐标下，最近一次可能的每日总结的 GameTick
+    // 计算组件持有者在当前坐标下，最近一次可能的每日总结的 AbsTick
     // 计算的是理论上的最近一次总结 tick，与总结是否事实执行无关
     private int ComputeLatestPotentialSummarizeTick()
     {
@@ -371,10 +371,10 @@ public class MemorySummarizer
 
         // 计算时考虑坐标偏移
         int summarizeTickToday =
-            GenTicks.TicksGame - GenLocalDate.DayTick(Parent)
+            GenTicks.TicksAbs - GenLocalDate.DayTick(Parent)
             + RimTalkMemoryPatchMod.Settings.summarizationHour * GenDate.TicksPerHour;
 
-        return summarizeTickToday <= tickManager.TicksGame ? summarizeTickToday : summarizeTickToday - GenDate.TicksPerDay;
+        return summarizeTickToday <= tickManager.TicksAbs ? summarizeTickToday : summarizeTickToday - GenDate.TicksPerDay;
     }
 
     // 将传入的记忆集合基于模板构建为 prompt
@@ -391,7 +391,7 @@ public class MemorySummarizer
         var location = showHour ? Find.WorldGrid?.LongLatOf(Parent.Tile) ?? Vector2.zero : Vector2.zero;
 
         string ComputeHour(MemoryEntry memory) =>
-            GenDateUtil.GetInGameHour12HString(GenDate.TickGameToAbs(memory.GameTick), location);
+            GenDateUtil.GetInGameHour12HString(memory.AbsTick, location);
 
         // 构建记忆块
         string memoryListString = string.Join("\n\n", memoryList
@@ -431,13 +431,13 @@ public class MemorySummarizer
             importance: memoryList.Average(m => m.Importance)
         )
         {
-            GameTick = memoryList[^1].GameTick,
+            AbsTick = memoryList[^1].AbsTick,
 
             Tags = [.. memoryList.SelectMany(m => m.Tags).Distinct()],
             keywords = [.. memoryList.SelectMany(m => m.keywords).Distinct()]
         };
         // 归档时，额外赋值 StartGameTick 为最早的条目 StartGameTick
-        if (targetLayer is MemoryLayer.Archive) memory.StartGameTick = memoryList[0].StartGameTick;
+        if (targetLayer is MemoryLayer.Archive) memory.StartAbsTick = memoryList[0].StartAbsTick;
 
         return memory;
     }

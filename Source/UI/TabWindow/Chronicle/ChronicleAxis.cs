@@ -80,18 +80,15 @@ public class ChronicleAxis : UIElement
         // 实际绘制会在局部坐标系下进行，所以从 0，0 开始计算
         float x = 0f;
 
-        int startAbsTick = GenDate.TickGameToAbs(chronicleStartTick);
-        int endAbsTick = GenDate.TickGameToAbs(chronicleEndTick);
-
-        var tickList = CalculateTickList(startAbsTick, endAbsTick, out int tickStep);
-        float xStep = tickStep / (float)(endAbsTick - startAbsTick) * width;
+        var tickList = CalculateTickList(chronicleStartTick, chronicleEndTick, out int tickStep);
+        float xStep = tickStep / (float)(chronicleEndTick - chronicleStartTick) * width;
 
         bool isFirstTick = true;
         foreach (int tick in tickList)
         {
             if (isFirstTick)
             {
-                x += (tick - startAbsTick) / (float)(endAbsTick - startAbsTick) * width;
+                x += (tick - chronicleStartTick) / (float)(chronicleEndTick - chronicleStartTick) * width;
                 isFirstTick = false;
             }
             else x += xStep;

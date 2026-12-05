@@ -502,8 +502,8 @@ namespace RimTalk.Memory
         /// </summary>
         private static float CalculateRecency(MemoryEntry memory)
         {
-            int currentTick = Find.TickManager.TicksGame;
-            int age = currentTick - memory.GameTick;
+            int currentTick = Find.TickManager.TicksAbs;
+            int age = currentTick - memory.AbsTick;
 
             // 使用分段衰减（更符合人类记忆规律）
             if (age < 2500) // < 1小时

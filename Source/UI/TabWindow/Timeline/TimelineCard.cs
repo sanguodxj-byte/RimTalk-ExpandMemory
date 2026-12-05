@@ -35,7 +35,7 @@ public class TimelineCard : MemoryCard
                 && _tabContext.TreatedTimelineMemories is { } timelineMemories
                 && timelineMemories.Contains(focus))
             {
-                int dir = Memory.GameTick > focus.GameTick ? -1 : 1;
+                int dir = Memory.AbsTick > focus.AbsTick ? -1 : 1;
                 for (int i = timelineMemories.IndexOf(focus); 0 <= i && i < timelineMemories.Count; i += dir)
                 {
                     var memory = timelineMemories[i];
