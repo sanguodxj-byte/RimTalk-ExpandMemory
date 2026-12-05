@@ -255,8 +255,8 @@ namespace RimTalk.Memory
         /// </summary>
         private static float CalculateTimeDecayScore(MemoryEntry memory, float decayRate, int recencyWindow)
         {
-            int currentTick = Find.TickManager.TicksGame;
-            int age = currentTick - memory.GameTick;
+            int currentTick = Find.TickManager.TicksAbs;
+            int age = currentTick - memory.AbsTick;
 
             // 超过时间窗口的记忆大幅衰减
             if (age > recencyWindow)

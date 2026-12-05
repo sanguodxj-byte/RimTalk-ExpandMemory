@@ -88,8 +88,8 @@ public class ChronicleCardPainter : UIElement
         {
             var memory = card.Memory;
 
-            float cardLeftX = (Math.Max(memory.StartGameTick, chronicleStartTick) - chronicleStartTick) / (float)tickRange * width + x;
-            float cardRightX = (Math.Min(memory.GameTick, chronicleEndTick) - chronicleStartTick) / (float)tickRange * width + x;
+            float cardLeftX = (Math.Max(memory.StartAbsTick, chronicleStartTick) - chronicleStartTick) / (float)tickRange * width + x;
+            float cardRightX = (Math.Min(memory.AbsTick, chronicleEndTick) - chronicleStartTick) / (float)tickRange * width + x;
 
             Rect cardRect = new(cardLeftX, y, cardRightX - cardLeftX, height);
 
@@ -115,8 +115,8 @@ public class ChronicleCardPainter : UIElement
         {
             if (memory is null
                 // 在窗口内
-                || memory.StartGameTick >= _chronicleContext.ChronicleEndTick
-                || memory.GameTick <= _chronicleContext.ChronicleStartTick)
+                || memory.StartAbsTick >= _chronicleContext.ChronicleEndTick
+                || memory.AbsTick <= _chronicleContext.ChronicleStartTick)
                 continue;
 
             if (_cardMap.GetOrAdd(memory, _cardFactory) is not { } card
@@ -125,13 +125,13 @@ public class ChronicleCardPainter : UIElement
             _visableCards.Add(card);
         }
         // 按时间顺序排序，便于后续处理重叠篇章
-        _visableCards.SortBy(card => card.Memory.GameTick);
+        _visableCards.SortBy(card => card.Memory.AbsTick);
 
         // 处理重叠篇章的深度
         ChronicleCard formerCard = null;
         foreach (var card in _visableCards)
         {
-            if (card.Memory.StartGameTick < formerCard?.Memory.GameTick)
+            if (card.Memory.StartAbsTick < formerCard?.Memory.AbsTick)
             {
                 card.Depth = formerCard.Depth - DepthGap;
 

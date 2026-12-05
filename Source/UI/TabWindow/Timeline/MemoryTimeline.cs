@@ -71,7 +71,7 @@ public class MemoryTimeline : ScrollUIElement
         int breakInIndex = _timelineMemories
             .Where(memory => memory is not null)
             .Select((memory, index) => (memory, index))
-            .MinBy(tuple => Math.Abs(cursorTick - tuple.memory.GameTick))
+            .MinBy(tuple => Math.Abs(cursorTick - tuple.memory.AbsTick))
             .index;
 
         _scrollPosition.y = _yLayout[breakInIndex] + TimelineCard.HeightOf(_timelineMemories[breakInIndex]) - _rect.height * 0.5f;
@@ -148,7 +148,7 @@ public class MemoryTimeline : ScrollUIElement
         // 锚点：干净旧集合中离探针最近（同距偏新）的卡片，可能不存在
         var anchor = _visableCards.Count == 0
             ? null
-            : _visableCards.MinBy(card => Math.Abs(cursorTick - card.Memory.GameTick));
+            : _visableCards.MinBy(card => Math.Abs(cursorTick - card.Memory.AbsTick));
 
         // 构建绝对布局
         if (_yLayout.Length < count)
@@ -165,7 +165,7 @@ public class MemoryTimeline : ScrollUIElement
         {
             if (_timelineMemories[i] is not { } memory) continue;
 
-            int absTick = GenDate.TickGameToAbs(memory.GameTick);
+            int absTick = memory.AbsTick;
 
             // 首个元素不加 gap
             if (lastAbsTick != -1)
@@ -243,7 +243,7 @@ public class MemoryTimeline : ScrollUIElement
             if (_yLayout[i] > bottom) break;
         }
         // 倒序排列，同 tick 则总结记忆在前
-        _visableCards.SortBy(card => (-card.Memory.GameTick, card.Memory.Type is not MemoryType.Summarization));
+        _visableCards.SortBy(card => (-card.Memory.AbsTick, card.Memory.Type is not MemoryType.Summarization));
 
         // 直接在 _yLayout 中切片并传递给 UpdateRects 更新布局
         UpdateRects(startIndex);
@@ -282,7 +282,7 @@ public class MemoryTimeline : ScrollUIElement
         UpdateVisibleCards();
 
         float centerY = _scrollPosition.y + _rect.height * 0.5f;
-        _tabContext.CursorTick = _visableCards.MinBy(card => Math.Abs(card.Rect.center.y - centerY)).Memory.GameTick;
+        _tabContext.CursorTick = _visableCards.MinBy(card => Math.Abs(card.Rect.center.y - centerY)).Memory.AbsTick;
 
         _tabContext.RaiseRePositionCursor();
     }
@@ -314,11 +314,11 @@ public class MemoryTimeline : ScrollUIElement
                 );
 
             // 计算时间 gap 和布局 gap
-            int currentTick = GenDate.TickGameToAbs(card.Memory.GameTick);
+            int currentTick = card.Memory.AbsTick;
             int gapTick = lastTick - currentTick;
             float currentY = rect.y;
             float gap = currentY - lastYMax;
-
+            
             // 时间间隔未达阈值时绘制实线，反之绘制虚线
             if (gapTick <= LongTimeThreshold)
             {

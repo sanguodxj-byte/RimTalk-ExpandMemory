@@ -144,8 +144,8 @@ public class MemoryTabWindow : UIElement
             // 刷新全量记忆时间跨度
             if (_allMemories.Count > 0)
             {
-                LifeStartTick = _allMemories.Min(memory => memory.StartGameTick);
-                LifeCurrentTick = _allMemories.Max(memory => memory.GameTick);
+                LifeStartTick = _allMemories.Min(memory => memory.StartAbsTick);
+                LifeCurrentTick = _allMemories.Max(memory => memory.AbsTick);
             }
 
             // 每帧收束 cursor
@@ -167,7 +167,7 @@ public class MemoryTabWindow : UIElement
             TreatedTimelineMemories.AddRange(sCMs.Where(Filter));
             TreatedTimelineMemories.AddRange(eLSs.Where(Filter));
             // 按 gametick 降序排列，同 tick 则总结记忆排在前面
-            TreatedTimelineMemories.SortBy(memory => (-memory.GameTick, memory.Type is not MemoryType.Summarization));
+            TreatedTimelineMemories.SortBy(memory => (-memory.AbsTick, memory.Type is not MemoryType.Summarization));
         }
 
         public void RaiseRePositionTimeline() => RePositionTimeline?.Invoke();

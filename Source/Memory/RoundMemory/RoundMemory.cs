@@ -16,8 +16,6 @@ public class RoundMemory : MemoryEntry, IExposable
     // 此处本应使用父类的 Id，但父类的 Id 的设计哲学是分布式控制（每个记忆自己生成唯一ID）而轮次记忆则是绑定存档的集中式控制
     // 因此在此处单独设置一个字段来存储RoundMemory的唯一ID
     public long RoundMemoryUniqueID = -1;
-    // 时间
-    private long AbsTick = -1;
     // 地点
     private PlanetTile planetTile = PlanetTile.Invalid;
     public bool IsHomeMap = false;
@@ -38,7 +36,6 @@ public class RoundMemory : MemoryEntry, IExposable
 
         // 构建唯一ID和时间
         RoundMemoryUniqueID = RoundMemoryManager.GetNewRoundMemoryId();
-        AbsTick = Find.TickManager?.TicksAbs ?? -1;
 
         // 构建地点
         // 因为RimTalk的问题，这里获取地点的方式很蛋疼，没辙
@@ -77,8 +74,8 @@ public class RoundMemory : MemoryEntry, IExposable
         {
             OriginId = Id,
             Content = Content,
-            GameTick = GameTick,
-            StartGameTick = StartGameTick,
+            AbsTick = AbsTick,
+            StartAbsTick = StartAbsTick,
 
             relatedPawnId = relatedPawnId,
             relatedPawnName = relatedPawnName,
@@ -121,8 +118,6 @@ public class RoundMemory : MemoryEntry, IExposable
 
         // 保存/加载字段
         Scribe_Values.Look(ref RoundMemoryUniqueID, "RoundMemoryUniqueID", -1);
-
-        Scribe_Values.Look(ref AbsTick, "AbsTick", -1);
 
         Scribe_Values.Look(ref planetTile, "Tile", PlanetTile.Invalid);
         Scribe_Values.Look(ref IsHomeMap, "IsHomeMap", false);

@@ -27,16 +27,15 @@ public class MemoryEntry : IExposable
         get => _originId == 0 ? Id : _originId;
         set => _originId = value;
     }
-    // 更应当存储 AbsTick，无奈屎山已经堆起来了
-    public int GameTick = -1;           // 记忆**产生**的时间点
-    private int _startGameTick;        // 开始时间戳，CLPA 独有
-    public int StartGameTick
+    public int AbsTick = -1;           // 记忆**产生**的时间点
+    private int _startAbsTick;        // 开始时间戳，CLPA 独有
+    public int StartAbsTick
     {
-        get => Layer is MemoryLayer.Archive ? _startGameTick : GameTick;
+        get => Layer is MemoryLayer.Archive ? _startAbsTick : AbsTick;
         set
         {
             if (Layer is MemoryLayer.Archive)
-                _startGameTick = Math.Min(GameTick, value);
+                _startAbsTick = Math.Min(AbsTick, value);
         }
     }
     public string Content;              // 内容
@@ -119,10 +118,10 @@ public class MemoryEntry : IExposable
     /// </summary>
     public string AgeString => Layer is MemoryLayer.Archive
         ?
-        $"{GenDate.DateMonthYearStringAt(GenDate.TickGameToAbs(StartGameTick), Vector2.zero)}" +
-        $" - {GenDate.DateMonthYearStringAt(GenDate.TickGameToAbs(GameTick), Vector2.zero)}"
+        $"{GenDate.DateMonthYearStringAt(StartAbsTick, Vector2.zero)}" +
+        $" - {GenDate.DateMonthYearStringAt(AbsTick, Vector2.zero)}"
         :
-        (Find.TickManager?.TicksGame - GameTick) switch
+        (Find.TickManager?.TicksAbs - AbsTick) switch
         {
             null or < 0 => "异常时间",
             < GenDate.TicksPerHour => "刚刚",
@@ -130,7 +129,7 @@ public class MemoryEntry : IExposable
             < GenDate.TicksPerDay => "一天内",
             < GenDate.TicksPerDay * 2 => "昨天",
             < GenDate.TicksPerDay * 3 => "前天",
-            _ => GenDate.DateFullStringAt(GenDate.TickGameToAbs(GameTick), Vector2.zero)
+            _ => GenDate.DateFullStringAt(AbsTick, Vector2.zero)
         };
 
     public MemoryEntry() { }
@@ -138,14 +137,14 @@ public class MemoryEntry : IExposable
     public MemoryEntry(string content, MemoryType type, MemoryLayer layer, float importance = DefaultImportance, string relatedPawn = null)
     {
         Id = GenerateId();
-        GameTick = Find.TickManager?.TicksGame ?? -1;
+        AbsTick = Find.TickManager?.TicksAbs ?? -1;
         Content = content;
 
         Type = type;
         Layer = layer;
 
-        // 如果是 Archive 层，则 StartGameTick 默认初始化为当前时间减去归档间隔
-        if (Layer is MemoryLayer.Archive) StartGameTick = GameTick - GenDate.TicksPerDay * RimTalkMemoryPatchMod.Settings.ArchiveIntervalDays;
+        // 如果是 Archive 层，则 StartAbsTick 默认初始化为当前时间减去归档间隔
+        if (Layer is MemoryLayer.Archive) StartAbsTick = AbsTick - GenDate.TicksPerDay * RimTalkMemoryPatchMod.Settings.ArchiveIntervalDays;
 
         Activity = 1f;
         Importance = importance;
@@ -155,6 +154,7 @@ public class MemoryEntry : IExposable
 #warning 等正式版迭代稳定后，将移除此处的向后兼容逻辑
     // 向后兼容临时字段
     private bool _startGameTickInitialized = true;
+    private bool _absTickInitialized = true;
 
     // 存档读写
     // label 更应当用 PascalCase，但此处屎山已成
@@ -162,8 +162,8 @@ public class MemoryEntry : IExposable
     {
         Scribe_Values.Look(ref Id, "id", -1L);
         Scribe_Values.Look(ref _originId, "OriginId", 0L);
-        Scribe_Values.Look(ref GameTick, "timestamp", -1);
-        Scribe_Values.Look(ref _startGameTick, "StartGameTick");
+        Scribe_Values.Look(ref AbsTick, "timestamp", -1);
+        Scribe_Values.Look(ref _startAbsTick, "StartGameTick");
         Scribe_Values.Look(ref Content, "content");
 
         Scribe_Values.Look(ref Type, "type");
@@ -191,10 +191,17 @@ public class MemoryEntry : IExposable
         {
             if (Layer is MemoryLayer.Archive)
             {
-                Scribe_Values.Look(ref _startGameTick, "EndGameTick");
-                (GameTick, _startGameTick) = (_startGameTick, GameTick);
+                Scribe_Values.Look(ref _startAbsTick, "EndGameTick");
+                (AbsTick, _startAbsTick) = (_startAbsTick, AbsTick);
             }
             _startGameTickInitialized = true;
+        }
+        Scribe_Values.Look(ref _absTickInitialized, "AbsTickInitialized", false);
+        if (!_absTickInitialized)
+        {
+            AbsTick = GenDate.TickGameToAbs(AbsTick);
+            StartAbsTick = GenDate.TickGameToAbs(StartAbsTick);
+            _absTickInitialized = true;
         }
     }
 
@@ -262,7 +269,7 @@ public class MemoryEntry : IExposable
         float score = 0f;
 
         // 时间因子（越新越好）
-        float timeFactor = (float)Math.Exp(-(float)(Find.TickManager.TicksGame - GameTick) / GenDate.TicksPerDay);
+        float timeFactor = (float)Math.Exp(-(float)(Find.TickManager.TicksAbs - AbsTick) / GenDate.TicksPerDay);
         score += timeFactor * 0.3f;
 
         // 重要性因子

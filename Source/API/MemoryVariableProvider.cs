@@ -145,7 +145,7 @@ namespace RimTalk.Memory.API
 
             // 按时间排序
             var sortedMemories = recentMemories
-                .OrderByDescending(m => m.GameTick)
+                .OrderByDescending(m => m.AbsTick)
                 .Take(maxCount)
                 .ToList();
 
@@ -303,7 +303,7 @@ namespace RimTalk.Memory.API
 
             // 按时间降序排序（最新的在前）
             var sortedMemories = memories
-                .OrderByDescending(m => m.GameTick)
+                .OrderByDescending(m => m.AbsTick)
                 .Take(maxCount)
                 .ToList();
 

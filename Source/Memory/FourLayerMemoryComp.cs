@@ -267,7 +267,7 @@ public class FourLayerMemoryComp : ThingComp, IExposable
         // ⭐ v4.0: ABM 无容量限制，返回所有匹配的
         var abmCandidates = _activeMemories
             .Where(m => MatchesQuery(m, query))
-            .OrderByDescending(m => m.GameTick);
+            .OrderByDescending(m => m.AbsTick);
         results.AddRange(abmCandidates);
 
         if (_situationalMemories.Count > 0)
