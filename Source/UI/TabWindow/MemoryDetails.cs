@@ -252,14 +252,14 @@ public class MemoryDetails : UIElement
 
         _editingMemory = memory;
 
-        int startAbsTick = GenDate.TickGameToAbs(_editingMemory.StartGameTick);
+        int startAbsTick = _editingMemory.StartAbsTick;
         _startTimeYear = GenDate.Year(startAbsTick, 0f);
         _startTimeQuadrum = (int)GenDate.Quadrum(startAbsTick, 0f) + 1;
         _startTimeDay = GenDate.DayOfQuadrum(startAbsTick, 0f) + 1;
         _startTimeHour = GenDate.HourOfDay(startAbsTick, 0f);
         _startTimeSubHourOffset = startAbsTick % GenDate.TicksPerHour;
 
-        int endAbsTick = GenDate.TickGameToAbs(_editingMemory.GameTick);
+        int endAbsTick = _editingMemory.AbsTick;
         _timeYear = GenDate.Year(endAbsTick, 0f);
         _timeQuadrum = (int)GenDate.Quadrum(endAbsTick, 0f) + 1;
         _timeDay = GenDate.DayOfQuadrum(endAbsTick, 0f) + 1;
@@ -276,21 +276,19 @@ public class MemoryDetails : UIElement
     // 保存：把编辑草稿应用回记忆本体
     private void SaveEdit()
     {
-        _editingMemory.GameTick = GenDate.TickAbsToGame(
+        _editingMemory.AbsTick = 
             (_timeYear - GenDate.DefaultStartingYear) * GenDate.TicksPerYear
             + (_timeQuadrum - 1) * GenDate.TicksPerQuadrum
             + (_timeDay - 1) * GenDate.TicksPerDay
             + _timeHour * GenDate.TicksPerHour
-            + _timeSubHourOffset
-            );
+            + _timeSubHourOffset;
         if (_editingMemory.Layer is MemoryLayer.Archive)
-            _editingMemory.StartGameTick = GenDate.TickAbsToGame(
+            _editingMemory.StartAbsTick = 
                 (_startTimeYear - GenDate.DefaultStartingYear) * GenDate.TicksPerYear
                 + (_startTimeQuadrum - 1) * GenDate.TicksPerQuadrum
                 + (_startTimeDay - 1) * GenDate.TicksPerDay
                 + _startTimeHour * GenDate.TicksPerHour
-                + _startTimeSubHourOffset
-                );
+                + _startTimeSubHourOffset;
         _editingMemory.Content = _content?.Trim();
         _editingMemory.Note = _notes?.Trim();
         _editingMemory.Tags = _tags

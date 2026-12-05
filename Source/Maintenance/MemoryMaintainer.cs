@@ -68,7 +68,7 @@ public class MemoryMaintainer
 
         // 准备参数
         int removeCount = 0;
-        int currentTick = tickManager.TicksGame;
+        int currentTick = tickManager.TicksAbs;
         int lifeSpanTicks = lifeSpanHours * GenDate.TicksPerHour;
 
         // 特别的，ABM 列表是按时间升序排列的，故此处可以直接正序遍历并提前 break
@@ -77,8 +77,7 @@ public class MemoryMaintainer
             if (abmList[removeCount] is not { } abm) continue;
 
             // 若命中一个记忆的寿命仍在范围内，则后续记忆必然更晚，结束循环
-            // 考虑在未来规范为 AbsTick 运算
-            if (currentTick - abm.GameTick <= lifeSpanTicks) break;
+            if (currentTick - abm.AbsTick <= lifeSpanTicks) break;
 
             // 超时，移入 SCM
             if (abm.Type is MemoryType.Action) continue;
@@ -131,7 +130,7 @@ public class MemoryMaintainer
 
         var targetMemories = nonPinned
             .OrderBy(m => m.Activity)
-            .ThenBy(m => m.GameTick)
+            .ThenBy(m => m.AbsTick)
             .Take(excess)
             .ToHashSet();
 
