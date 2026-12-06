@@ -1,6 +1,7 @@
 ﻿using RimTalk.Memory.Utils;
 using RimWorld;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Verse;
 
@@ -62,6 +63,24 @@ public abstract class MemoryCard : UIElement
         _tabContext = _context?.GetContext<MemoryTabWindow.Context>()
             ?? throw new ArgumentException(nameof(context) + nameof(memory));
         Memory = memory;
+    }
+
+    protected abstract string GetTitle();
+
+    protected virtual void HandleSelect()
+    {
+        // 点击卡片时，设置为焦点并加入 selection
+        if (Widgets.ButtonInvisible(_rect, false))
+        {
+            _tabContext.SetFocuse(Memory);
+
+            if (_tabContext.Selection is not { } selection) return;
+
+            // 按住 control 键时可以多选
+            if (!Event.current.control) selection.Clear();
+
+            SelectMemory(selection, Memory);
+        }
     }
 
     protected sealed override void Draw()
@@ -150,17 +169,14 @@ public abstract class MemoryCard : UIElement
         HandleSelect();
     }
 
-    protected virtual void HandleSelect()
+    // 如果已经选中，则取消选中；否则加入 selection
+    protected static void SelectMemory(HashSet<MemoryEntry> selection, MemoryEntry memory)
     {
-        // 点击卡片时，设置为焦点并加入 selection，按住 control 键时可以多选
-        if (Widgets.ButtonInvisible(_rect, false))
-        {
-            _tabContext.SetFocuse(Memory);
+        if (selection is null) return;
 
-            if (!Event.current.control) _tabContext.Selection.Clear();
-            _tabContext.Selection.Add(Memory);
-        }
+        if (selection.Contains(memory))
+            selection.Remove(memory);
+        else
+            selection.Add(memory);
     }
-
-    protected abstract string GetTitle();
 }
