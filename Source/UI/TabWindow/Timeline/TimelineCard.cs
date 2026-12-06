@@ -27,24 +27,28 @@ public class TimelineCard : MemoryCard
         {
             var current = Event.current;
 
-            if (!current.control) _tabContext.Selection.Clear();
-
-            // 如果按住 shift 键，则尝试选中焦点记忆和当前记忆之间的所有记忆
-            if (current.shift
-                && _tabContext.Focuse is { } focus
-                && _tabContext.TreatedTimelineMemories is { } timelineMemories
-                && timelineMemories.Contains(focus))
+            if (_tabContext.Selection is { } selection)
             {
-                int dir = Memory.AbsTick > focus.AbsTick ? -1 : 1;
-                for (int i = timelineMemories.IndexOf(focus); 0 <= i && i < timelineMemories.Count; i += dir)
-                {
-                    var memory = timelineMemories[i];
-                    if (memory == Memory) break;
-                    _tabContext.Selection.Add(memory);
-                }
-            }
-            _tabContext.Selection.Add(Memory);
+                if (!current.control) selection.Clear();
 
+                // 时间轴卡片特有：如果按住 shift 键，则尝试选中焦点记忆和当前记忆之间的所有记忆
+                if (current.shift
+                    && _tabContext.Focuse is { } focus
+                    && _tabContext.TreatedTimelineMemories is { } timelineMemories
+                    && timelineMemories.Contains(focus))
+                {
+                    int dir = Memory.AbsTick > focus.AbsTick ? -1 : 1;
+                    for (int i = timelineMemories.IndexOf(focus); 0 <= i && i < timelineMemories.Count; i += dir)
+                    {
+                        var memory = timelineMemories[i];
+                        if (memory == Memory) break;
+                        SelectMemory(selection, memory);
+                    }
+                }
+                SelectMemory(selection, Memory);
+            }
+
+            // 因为 shift 区间选择会根据旧 focus 来判定区间，故必须要最后再设置焦点
             _tabContext.SetFocuse(Memory);
         }
     }
