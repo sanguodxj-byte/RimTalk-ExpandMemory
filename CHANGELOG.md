@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 因项目存在频繁变基，SHA 仅供参考。
 
+## [1.18.0] - 2026-12-06
+
+### Added
+- 记忆主面板右上角新增快捷打开模组设置页面的入口。 (`ee6ca37`)
+- 篇章时间轴上新增记忆分布光点：光点按记忆时间沿轴定位，尺寸随重要性、颜色随层级、透明度随活跃度变化；行动记忆不显示光点。 (`67298b7`, `516e535`)
+- 主面板中尝试选中已选中的记忆卡片时，会转而取消其选中状态。 (`5be5810`)
+- 为底部菜单栏"记忆"按钮添加图标。 (`2b1a5bc`)
+- 自动归档间隔现在可以在设置中自定义（7-30 天）。 (`ad30e38`)
+
+### Changed
+- 行动记忆的"种植"、"割除"和"收获"合并为"种植/收获"，避免高频重复操作导致工作记忆无法正确聚合。 (`9e9e667`)
+- 记忆时间戳由 GameTick 全量迁移为 AbsTick，旧存档加载时一次性迁移。 (`df9f75c`)
+
+### Fixed
+- 修复少数情况下 AI 请求 URL 中填写"localhost"无效的问题，现强制替换为"127.0.0.1"。 (`1fe5ef3`)
+- 补全部分缺失的本地化文本。 (`fb51d48`)
+
 ## [1.17.0] - 2026-11-19
 
 ### Added
@@ -299,6 +316,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 接手项目，基于前作代码开始后续维护与迭代。
 
+[1.18.0]: https://github.com/mantuoluo911/RimTalk-ExpandMemory/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/mantuoluo911/RimTalk-ExpandMemory/compare/v1.16.2...v1.17.0
 [1.16.2]: https://github.com/mantuoluo911/RimTalk-ExpandMemory/compare/v1.16.1...v1.16.2
 [1.16.1]: https://github.com/mantuoluo911/RimTalk-ExpandMemory/compare/v1.16.0...v1.16.1
