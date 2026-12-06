@@ -564,6 +564,12 @@ namespace RimTalk.MemoryPatch
             }
 
             listing.CheckboxLabeled("RimTalk_Settings_EnableAutoArchive".Translate(), ref EnableAutoArchive);
+
+            if (EnableAutoArchive)
+            {
+                listing.Label("RimTalk.MemoryPatch.ArchiveIntervalDaysLabel".Translate(ArchiveIntervalDays));
+                ArchiveIntervalDays = (int)listing.Slider(ArchiveIntervalDays, 7, 30);
+            }
         }
 
         private void DrawAIConfigSettings(Listing_Standard listing)
