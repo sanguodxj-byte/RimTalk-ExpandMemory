@@ -27,6 +27,15 @@ public abstract class MemoryCard : UIElement
     private static readonly Texture2D _pinTex = ContentFinder<Texture2D>.Get("RimTalk-ExpandMemory/UI/pin");
     private static Color RingColor => new(0.72f, 0.7f, 0.76f, 0.9f);
 
+    public static Color GetMemoryColor(MemoryEntry memory) => memory?.Layer switch
+    {
+        MemoryLayer.Active => new(0.28f, 0.68f, 0.84f),
+        MemoryLayer.Situational => new(0.34f, 0.72f, 0.52f),
+        MemoryLayer.EventLog => new(0.86f, 0.64f, 0.28f),
+        MemoryLayer.Archive => new(0.64f, 0.42f, 0.78f),
+        _ => Color.gray
+    };
+
     // 实例成员
     public readonly MemoryEntry Memory;
     private readonly UIContext _context;
@@ -43,14 +52,7 @@ public abstract class MemoryCard : UIElement
     protected virtual float BGAlpha => Memory.Activity;
 
     // 卡片颜色，随记忆层级变化
-    private Color CardColor => Memory?.Layer switch
-    {
-        MemoryLayer.Active => new(0.28f, 0.68f, 0.84f),
-        MemoryLayer.Situational => new(0.34f, 0.72f, 0.52f),
-        MemoryLayer.EventLog => new(0.86f, 0.64f, 0.28f),
-        MemoryLayer.Archive => new(0.64f, 0.42f, 0.78f),
-        _ => Color.gray
-    };
+    private Color CardColor => GetMemoryColor(Memory);
     private Color CardColorBG => CardColor * ColorBGFactor;
 
     // 构造函数
