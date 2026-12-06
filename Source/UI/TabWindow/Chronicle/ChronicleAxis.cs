@@ -187,7 +187,8 @@ public class ChronicleAxis : UIElement
 
                 foreach (var memory in memories)
                 {
-                    if (memory?.AbsTick is not { } tick
+                    if (memory is not { Type: not MemoryType.Action }
+                        || !(memory.AbsTick is var tick)
                         || tick < startTick || endTick < tick)
                         continue;
 
