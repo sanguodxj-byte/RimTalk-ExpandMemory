@@ -158,7 +158,7 @@ namespace RimTalk.Memory.API
         /// </summary>
         private static string GetLegacyMemories(PawnMemoryComp comp, RimTalkMemoryPatchSettings settings)
         {
-            var memories = comp.GetRelevantMemories(settings.maxInjectedMemories);
+            var memories = LegacyMemoryRetrieval.GetRelevantMemories(settings.maxInjectedMemories, comp);
 
             if (memories == null || memories.Count == 0)
             {
