@@ -261,62 +261,6 @@ public class MemoryEntry : IExposable
         Activity *= (1f - rate);
     }
 
-    /// <summary>
-    /// 计算检索分数（用于相关性排序）
-    /// </summary>
-    public float CalculateRetrievalScore(string context, List<string> contextKeywords)
-    {
-        float score = 0f;
-
-        // 时间因子（越新越好）
-        float timeFactor = (float)Math.Exp(-(float)(Find.TickManager.TicksAbs - AbsTick) / GenDate.TicksPerDay);
-        score += timeFactor * 0.3f;
-
-        // 重要性因子
-        score += Importance * 0.3f;
-
-        // 活跃度因子
-        score += Activity * 0.2f;
-
-        // 相关性因子（关键词匹配）
-        if (contextKeywords != null && contextKeywords.Count > 0)
-        {
-            int matchCount = 0;
-            foreach (var kw in keywords)
-            {
-                if (contextKeywords.Contains(kw)) matchCount++;
-            }
-            float relevance = (float)matchCount / Math.Max(keywords.Count, contextKeywords.Count);
-            score += relevance * 0.2f;
-        }
-
-        // 固定/编辑过的记忆优先级更高
-        if (IsPinned) score += 0.3f;
-        if (IsUserEdited) score += 0.2f;
-
-        return score;
-    }
-
     // 私有化
     public virtual MemoryEntry Privatize() => this;
-}
-
-/// <summary>
-/// 记忆查询参数
-/// </summary>
-public class MemoryQuery
-{
-    public MemoryLayer? layer;
-    public MemoryType? type;
-    public string relatedPawn;
-    public List<string> tags;
-    public List<string> keywords;
-    public int maxCount = 10;
-    public bool includeContext = true;
-
-    public MemoryQuery()
-    {
-        tags = new List<string>();
-        keywords = new List<string>();
-    }
 }
